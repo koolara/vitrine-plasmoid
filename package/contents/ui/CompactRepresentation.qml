@@ -1,4 +1,5 @@
-// Panel representation: the glass pill strip. Clicking it opens the full card in a popup.
+// Panel representation: the glass pill strip (● GPU 34%  ● iGPU 12%  ● RAM 25%).
+// Clicking it opens the full card in a popup.
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
@@ -9,13 +10,11 @@ Item {
 
     readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
     readonly property bool showIgpu: plasmoid.configuration.showIgpu !== false
-    // Thickness of the strip when it runs down a vertical panel.
     readonly property real vThickness: 26
 
     FtopTheme {
         id: theme
         dark: plasmoid.configuration.appearance !== "light"
-        palette: plasmoid.configuration.palette || "sea"
         motion: plasmoid.configuration.motion !== false
     }
 

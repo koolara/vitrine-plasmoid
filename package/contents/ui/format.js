@@ -56,5 +56,5 @@ function watts(w, compact) {
 function degrees(c) {
     if (!c || isNaN(c))
         return "—";
-    return Math.round(c) + "°";
+    return Math.round(c) + " °C";
 }

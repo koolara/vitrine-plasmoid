@@ -6,23 +6,21 @@ import org.kde.plasma.plasmoid
 Item {
     id: fullRoot
 
-    // Default size of the card; the Layout hints also drive the initial placement
-    // and the size ladder (Full / Medium / Small) inside FtopCard.
-    width: 496
-    height: 226
-    Layout.minimumWidth: 236
-    Layout.minimumHeight: 100
-    Layout.preferredWidth: 496
-    Layout.preferredHeight: 226
+    // Standard format: 468 x 348 card + 18 px shadow margin on every side.
+    width: 504
+    height: 384
+    Layout.minimumWidth: 180
+    Layout.minimumHeight: 124
+    Layout.preferredWidth: 504
+    Layout.preferredHeight: 384
     Layout.maximumWidth: 2400
     Layout.maximumHeight: 1600
-    implicitWidth: 496
-    implicitHeight: 226
+    implicitWidth: 504
+    implicitHeight: 384
 
     FtopTheme {
         id: fullTheme
         dark: plasmoid.configuration.appearance !== "light"
-        palette: plasmoid.configuration.palette || "sea"
         motion: plasmoid.configuration.motion !== false
     }
 
@@ -36,7 +34,6 @@ Item {
         anchors.fill: parent
         theme: fullTheme
         hub: fullHub
-        showStats: plasmoid.configuration.showStats !== false
         showIgpu: plasmoid.configuration.showIgpu !== false
     }
 }

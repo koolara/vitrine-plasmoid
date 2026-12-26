@@ -1,5 +1,5 @@
-// The compact strip for the panel: mini capsule columns, then the GPU, iGPU and
-// memory figures — ftop's menu-bar strip. It keeps the glass pill look of the card.
+// The panel strip: the same three resources and the same colours, nothing else.
+// "● GPU 34%   ● iGPU 12%   ● RAM 25%" in a glass pill.
 import QtQuick
 import "format.js" as Fmt
 
@@ -9,12 +9,13 @@ Item {
     property FtopTheme theme
     property var hub
     property bool showIgpu: true
-    readonly property bool hasIgpu: pill.showIgpu && hub.igReady
 
-    readonly property real ps: Fmt.clamp(height / 28, 0.72, 1.7)
-    readonly property real padX: (8 + 2) * ps
+    readonly property bool showIg: (pill.showIgpu && hub.igReady) || (pill.showIgpu && !hub.discoveryTimedOut)
+    readonly property bool showNv: hub.hasNvidia || !hub.discoveryTimedOut
+    readonly property real ps: Fmt.clamp(height / 28, 1.0, 1.45)
+    readonly property real padX: 12 * ps
     readonly property real preferredWidth: contentRow.implicitWidth + 2 * padX
-    readonly property real colH: Math.max(8, height - 10 * ps)
+    readonly property color pressureColor: theme.pressureColor(hub.pressureLevel)
 
     GlassBackground {
         anchors.fill: parent
@@ -23,99 +24,96 @@ Item {
         shadow: false
     }
 
+    component PillEntry: Item {
+        id: entry
+
+        property FtopTheme theme
+        property real s: 1
+        property color accent: theme.gpu
+        property string label: ""
+        property string valueText: "—"
+        property string unitText: "%"
+
+        implicitWidth: labelItem.x + labelItem.implicitWidth + 5 * s + valueItem.implicitWidth + 1 * s + unitItem.implicitWidth
+        implicitHeight: Math.max(labelItem.implicitHeight, valueItem.implicitHeight)
+        width: implicitWidth
+        height: implicitHeight
+
+        Rectangle {
+            anchors.verticalCenter: parent.verticalCenter
+            x: 0
+            width: 6.5 * entry.s
+            height: width
+            radius: width / 2
+            color: entry.accent
+        }
+        Text {
+            id: labelItem
+            x: 6.5 * entry.s + 6 * entry.s
+            anchors.verticalCenter: parent.verticalCenter
+            text: entry.label
+            color: entry.theme.inkSecondary
+            font.family: entry.theme.fontFamily
+            font.pixelSize: 12 * entry.s
+            font.weight: Font.Medium
+            textFormat: Text.PlainText
+        }
+        Text {
+            id: valueItem
+            x: labelItem.x + labelItem.implicitWidth + 5 * entry.s
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: -0.5 * entry.s
+            text: entry.valueText
+            color: entry.theme.ink
+            font.family: entry.theme.fontFamily
+            font.pixelSize: 13.5 * entry.s
+            font.weight: Font.DemiBold
+            textFormat: Text.PlainText
+        }
+        Text {
+            id: unitItem
+            x: valueItem.x + valueItem.implicitWidth + 1 * entry.s
+            anchors.baseline: valueItem.baseline
+            text: entry.unitText
+            color: entry.theme.inkSecondary
+            font.family: entry.theme.fontFamily
+            font.pixelSize: 10.5 * entry.s
+            font.weight: Font.Medium
+            textFormat: Text.PlainText
+        }
+    }
+
     Row {
         id: contentRow
         x: pill.padX
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 9 * pill.ps
+        spacing: 15 * pill.ps
 
-        // Mini columns: the discrete GPU's reading first, then the iGPU's.
-        Item {
-            visible: pill.hub.hasNvidia
-            anchors.verticalCenter: parent.verticalCenter
-            width: 4.5 * pill.ps + 2.5 * pill.ps + 2.5 * pill.ps
-            height: pill.colH
-
-            CapsuleColumn {
-                x: 0
-                y: 0
-                width: 4.5 * pill.ps
-                height: pill.colH
-                theme: pill.theme
-                s: pill.ps
-                color: pill.theme.gpu
-                fraction: pill.hub.hasNvidia ? pill.hub.nvUsagePct / 100 : 0
-                tickFraction: pill.hub.hasNvidia ? pill.hub.nvClockFraction : -1
-            }
-            CapsuleColumn {
-                visible: pill.hasIgpu
-                x: 4.5 * pill.ps + 2.5 * pill.ps
-                y: 0
-                width: 2.5 * pill.ps
-                height: pill.colH
-                theme: pill.theme
-                s: pill.ps
-                color: pill.theme.igpu
-                fraction: pill.hub.igReady ? pill.hub.igUsagePct / 100 : 0
-                tickFraction: pill.hub.igReady ? pill.hub.igClockFraction : -1
-            }
-        }
-
-        Figure {
-            visible: pill.hub.hasNvidia
-            anchors.verticalCenter: parent.verticalCenter
+        PillEntry {
+            visible: pill.showNv
             theme: pill.theme
             s: pill.ps
-            glyph: "layers"
-            tint: pill.theme.gpu
-            ringFraction: pill.hub.hasNvidia ? pill.hub.nvUsagePct / 100 : 0
+            accent: pill.theme.gpu
+            label: "GPU"
             valueText: pill.hub.hasNvidia ? Fmt.percent(pill.hub.nvUsagePct) : "—"
-            unitText: "%"
-            badgeSize: 16 * pill.ps
-            glyphSize: 8.6 * pill.ps
-            ringWidth: 1.9 * pill.ps
-            valueSize: 13.5 * pill.ps
-            unitSize: 10 * pill.ps
-            leadGap: 4.5 * pill.ps
-            unitGap: 1.5 * pill.ps
+            unitText: pill.hub.hasNvidia ? "%" : ""
         }
-
-        Figure {
-            visible: pill.hasIgpu
-            anchors.verticalCenter: parent.verticalCenter
+        PillEntry {
+            visible: pill.showIg
             theme: pill.theme
             s: pill.ps
-            glyph: "chip"
-            tint: pill.theme.igpu
-            ringFraction: pill.hub.igReady ? pill.hub.igUsagePct / 100 : 0
+            accent: pill.theme.igpu
+            label: "iGPU"
             valueText: pill.hub.igReady ? Fmt.percent(pill.hub.igUsagePct) : "—"
-            unitText: "%"
-            badgeSize: 16 * pill.ps
-            glyphSize: 8.6 * pill.ps
-            ringWidth: 1.9 * pill.ps
-            valueSize: 13.5 * pill.ps
-            unitSize: 10 * pill.ps
-            leadGap: 4.5 * pill.ps
-            unitGap: 1.5 * pill.ps
+            unitText: pill.hub.igReady ? "%" : ""
         }
-
-        Figure {
-            anchors.verticalCenter: parent.verticalCenter
+        PillEntry {
             theme: pill.theme
             s: pill.ps
-            glyph: "memory"
-            tint: pill.theme.pressureColor(pill.hub.pressureLevel)
-            ringFraction: pill.hub.memReady ? pill.hub.memUsedFraction : 0
+            accent: pill.pressureColor
+            label: "RAM"
             valueText: pill.hub.memReady ? Fmt.percent(pill.hub.memUsedFraction * 100) : "—"
-            unitText: "%"
-            badgeSize: 16 * pill.ps
-            glyphSize: 8.6 * pill.ps
-            ringWidth: 1.9 * pill.ps
-            valueSize: 13.5 * pill.ps
-            unitSize: 10 * pill.ps
-            leadGap: 4.5 * pill.ps
-            unitGap: 1.0 * pill.ps
-            unitColor: pill.theme.secondary
+            unitText: pill.hub.memReady ? "%" : ""
         }
     }
 }

@@ -158,4 +158,32 @@ Item {
             return pressurePsi >= 40 ? 2 : pressurePsi >= 10 ? 1 : 0
         return memUsedFraction >= 0.92 ? 2 : memUsedFraction >= 0.78 ? 1 : 0
     }
+
+    // ------------------------------------------------------------------ 60-sample history (0..1)
+    // Used by the sparklines. Samples are taken once per refresh tick, whether or not
+    // a value changed, so an idle GPU draws a flat line rather than an empty chart.
+    readonly property int historyLength: 60
+    property var nvHistory: []
+    property var igHistory: []
+    property var memHistory: []
+
+    function pushSample(list, value) {
+        var out = list.length >= historyLength ? list.slice(list.length - historyLength + 1) : list.slice(0)
+        out.push(clamp01(value))
+        return out
+    }
+
+    Timer {
+        interval: Math.max(500, hub.refreshMs)
+        repeat: true
+        running: true
+        onTriggered: {
+            if (hub.hasNvidia)
+                hub.nvHistory = hub.pushSample(hub.nvHistory, hub.nvUsagePct / 100)
+            if (hub.igReady)
+                hub.igHistory = hub.pushSample(hub.igHistory, hub.igUsagePct / 100)
+            if (hub.memReady)
+                hub.memHistory = hub.pushSample(hub.memHistory, hub.memUsedFraction)
+        }
+    }
 }

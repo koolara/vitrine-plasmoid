@@ -5,27 +5,13 @@ import org.kde.kirigami as Kirigami
 Kirigami.FormLayout {
     id: page
 
-    property string cfg_palette: "sea"
     property string cfg_appearance: "dark"
     property int cfg_refreshMs: 1000
     property alias cfg_showIgpu: igpuSwitch.checked
-    property alias cfg_showStats: statsSwitch.checked
     property alias cfg_motion: motionSwitch.checked
 
-    readonly property var paletteValues: ["sea", "graphite", "warm"]
     readonly property var appearanceValues: ["dark", "light"]
     readonly property var refreshValues: [1000, 2000, 5000]
-
-    QQC2.ComboBox {
-        id: paletteBox
-        Kirigami.FormData.label: i18n("Palette:")
-        model: [i18n("Sea"), i18n("Graphite"), i18n("Warm")]
-        currentIndex: Math.max(0, page.paletteValues.indexOf(page.cfg_palette))
-        onActivated: {
-            page.cfg_palette = page.paletteValues[currentIndex]
-            currentIndex = Qt.binding(function () { return Math.max(0, page.paletteValues.indexOf(page.cfg_palette)) })
-        }
-    }
 
     QQC2.ComboBox {
         id: appearanceBox
@@ -52,12 +38,7 @@ Kirigami.FormLayout {
     QQC2.CheckBox {
         id: igpuSwitch
         Kirigami.FormData.label: i18n("Modules:")
-        text: i18n("Show the Intel iGPU column")
-    }
-
-    QQC2.CheckBox {
-        id: statsSwitch
-        text: i18n("Show VRAM, temperature, power and clock")
+        text: i18n("Show the Intel iGPU row")
     }
 
     QQC2.CheckBox {
