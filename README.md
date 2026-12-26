@@ -18,7 +18,7 @@ On a real desktop (CachyOS, Plasma 6.8.4, Wayland):
 
 ![Vitrine on a desktop](screenshots/desktop.png)
 
-In a panel it folds into a glass pill — `● GPU 34% · ● iGPU 12% · ● RAM 25%` — and opens the full card on click:
+In a panel it folds into a glass pill — `● GPU 34%  ● VRAM 31%` (grouped in NVIDIA violet), `● iGPU 12%`, `● RAM 25%` — and opens the full card on click:
 
 ![Vitrine in a panel](screenshots/panel.png)
 
@@ -37,7 +37,7 @@ In a panel it folds into a glass pill — `● GPU 34% · ● iGPU 12% · ● RA
 | **Compact** | 280 × 190 | only the essentials: NVIDIA GPU, Intel iGPU, memory — label, figure and meter |
 | **Standard** (default) | 504 × 384 | NVIDIA hero (40 px) with `54 °C · 55 W · clock 1.46 GHz`, usage meter, `VRAM 4.3 / 8 GB` row and a 60 s sparkline; Intel iGPU and Memory as 26 px rows with meta (`clock`, `Cache · Swap`), memory state (`Normal` / `Elevated` / `Critical`) and a used + cache meter |
 | **Extended** | 656 × 444 | the same stack at 44 / 30 px, sparklines on all three blocks, memory clock added to the NVIDIA meta |
-| **Pill** | panel height | `● GPU 34% · ● iGPU 12% · ● RAM 25%` in a glass capsule; click opens Standard in a popup |
+| **Pill** | panel height | `● GPU 34%  ● VRAM 31%   ● iGPU 12%   ● RAM 25%` in a glass capsule — load and VRAM fill of the discrete GPU sit side by side in violet, the other two resources keep their colours; click opens Standard in a popup |
 
 The format is chosen automatically from the card size, and every dimension scales with `s` (0.60–1.80) inside a format, so the card keeps its proportions while resized. See [DESIGN.md](DESIGN.md) for the exact rules.
 

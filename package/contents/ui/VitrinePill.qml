@@ -1,5 +1,6 @@
-// The panel strip: the same three resources and the same colours, nothing else.
-// "● GPU 34%   ● iGPU 12%   ● RAM 25%" in a glass pill.
+// The panel strip: the same resources and colours as the card, nothing else.
+// "● GPU 34%  ● VRAM 31%   ● iGPU 12%   ● RAM 25%" in a glass pill.
+// VRAM belongs to the discrete GPU, so it sits next to it in the same violet.
 import QtQuick
 import "format.js" as Fmt
 
@@ -12,6 +13,7 @@ Item {
 
     readonly property bool showIg: (pill.showIgpu && hub.igReady) || (pill.showIgpu && !hub.discoveryTimedOut)
     readonly property bool showNv: hub.hasNvidia || !hub.discoveryTimedOut
+    readonly property bool vramReady: hub.nvVramTotal > 0
     readonly property real ps: Fmt.clamp(height / 28, 1.0, 1.45)
     readonly property real padX: 12 * ps
     readonly property real preferredWidth: contentRow.implicitWidth + 2 * padX
@@ -89,14 +91,27 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 15 * pill.ps
 
-        PillEntry {
+        // Discrete GPU group: load and how full its VRAM is.
+        Row {
             visible: pill.showNv
-            theme: pill.theme
-            s: pill.ps
-            accent: pill.theme.gpu
-            label: "GPU"
-            valueText: pill.hub.hasNvidia ? Fmt.percent(pill.hub.nvUsagePct) : "—"
-            unitText: pill.hub.hasNvidia ? "%" : ""
+            spacing: 10 * pill.ps
+
+            PillEntry {
+                theme: pill.theme
+                s: pill.ps
+                accent: pill.theme.gpu
+                label: "GPU"
+                valueText: pill.hub.hasNvidia ? Fmt.percent(pill.hub.nvUsagePct) : "—"
+                unitText: pill.hub.hasNvidia ? "%" : ""
+            }
+            PillEntry {
+                theme: pill.theme
+                s: pill.ps
+                accent: pill.theme.gpu
+                label: "VRAM"
+                valueText: pill.vramReady ? Fmt.percent(100 * pill.hub.nvVramUsed / pill.hub.nvVramTotal) : "—"
+                unitText: pill.vramReady ? "%" : ""
+            }
         }
         PillEntry {
             visible: pill.showIg

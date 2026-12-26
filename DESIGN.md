@@ -78,7 +78,7 @@ UI words (`Memory`, `Cache`, `Swap`, `clock`, `Normal` …) come from `VitrineTh
 | **Compact** | 280 × 190 | essentials only: dot + name, figure on the right, meter. No meta, no sparklines, no state word (the memory colour shows pressure) |
 | **Standard** (default) | 504 × 384 | NVIDIA: hero 40 px, meta `t °C · W · clock ...`, meter, VRAM row, 60 s sparkline; Intel iGPU: 26 px row, meta `clock ...`, meter; Memory: `used / total GB`, state word, meta `Cache · Swap`, used + cache meter |
 | **Extended** | 656 × 444 | the same stack at 44 / 30 px, sparklines on all three blocks, memory clock added to the NVIDIA meta |
-| **Pill** (panel) | panel height | `● GPU 34% · ● iGPU 12% · ● RAM 25%` in a glass capsule; click opens Standard in a popup |
+| **Pill** (panel) | panel height | `● GPU 34%  ● VRAM 31%   ● iGPU 12%   ● RAM 25%` in a glass capsule. GPU load and VRAM fill are grouped (10 px) as one violet pair — VRAM belongs to the discrete GPU; the other resources are 15 px apart. Click opens Standard in a popup |
 
 The format is picked from the card size (without shadow): Extended when `min(w/616, h/404) ≥ 0.90`, Standard when `min(w/468, h/348) ≥ 0.86`, otherwise Compact. Inside a format every dimension is multiplied by `s` (0.60…1.80), so the card keeps its proportions while resized.
 
