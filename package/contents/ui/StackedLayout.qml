@@ -7,7 +7,7 @@ import "format.js" as Fmt
 Item {
     id: layout
 
-    property FtopTheme theme
+    property VitrineTheme theme
     property var hub
     property real s: 1
     property bool extended: false
@@ -29,21 +29,22 @@ Item {
         if (hub.nvHasPower)
             a.push(Fmt.watts(hub.nvPowerW, true) + " W")
         if (hub.nvHasClock)
-            a.push("частота " + Fmt.gigahertz(hub.nvClockMhz) + " GHz")
+            a.push(theme.tr("частота", "clock") + " " + Fmt.gigahertz(hub.nvClockMhz) + " GHz")
         if (ext && hub.nvHasMemClock)
-            a.push("память " + Fmt.gigahertz(hub.nvMemClockMhz) + " GHz")
+            a.push(theme.tr("память", "memory") + " " + Fmt.gigahertz(hub.nvMemClockMhz) + " GHz")
         return a
     }
 
     function igMeta() {
         var a = []
         if (hub.igHasClock)
-            a.push("частота " + Fmt.gigahertz(hub.igClockMhz) + " GHz")
+            a.push(theme.tr("частота", "clock") + " " + Fmt.gigahertz(hub.igClockMhz) + " GHz")
         return a
     }
 
     function memMeta() {
-        return ["Кэш " + Fmt.gigabytes(hub.memCache) + " GB", "Подкачка " + Fmt.gigabytes(hub.swapUsed) + " GB"]
+        return [theme.tr("Кэш", "Cache") + " " + Fmt.gigabytes(hub.memCache) + " GB",
+                theme.tr("Подкачка", "Swap") + " " + Fmt.gigabytes(hub.swapUsed) + " GB"]
     }
 
     Column {
@@ -87,7 +88,7 @@ Item {
             hero: layout.extended
             valuePx: layout.extended ? 30 : 0
             accent: layout.theme.igpu
-            label: "Intel iGPU"
+            label: layout.hub.igLabel || "Intel iGPU"
             valueText: layout.hub.igReady ? Fmt.percent(layout.hub.igUsagePct) : "—"
             unitText: layout.hub.igReady ? "%" : ""
             metaParts: layout.igMeta()
@@ -106,7 +107,7 @@ Item {
             hero: layout.extended
             valuePx: layout.extended ? 30 : 0
             accent: layout.pressureColor
-            label: "Память"
+            label: layout.theme.tr("Память", "Memory")
             valueText: layout.hub.memReady ? Fmt.gigabytes(layout.hub.memUsed) : "—"
             unitText: layout.hub.memReady ? "/ " + Fmt.gigabytesTotal(layout.hub.memTotal) + " GB" : ""
             stateText: layout.hub.memReady ? layout.theme.pressureLabel(layout.hub.pressureLevel) : ""

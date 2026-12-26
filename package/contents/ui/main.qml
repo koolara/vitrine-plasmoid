@@ -1,4 +1,4 @@
-// ftop — a quiet glass monitor for discrete + integrated GPUs and memory, for KDE Plasma 6.
+// Vitrine — a quiet glass monitor for discrete + integrated GPUs and memory, for KDE Plasma 6.
 // On the desktop it is the full glass card; in a panel it collapses to a pill that
 // opens the card in a popup.
 import QtQuick

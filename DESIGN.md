@@ -1,96 +1,98 @@
-# ftop monitor — дизайн-система
+# Vitrine — design system
 
-Документ фиксирует правила, по которым собран виджет. Компоненты в `package/contents/ui/` — реализация этих правил; при изменениях сначала обновляется система, потом код.
+This document fixes the rules the widget is built from. Everything in `package/contents/ui/` implements these rules; when changing the widget, update the system first and the code second.
 
-## 1. Принципы
+## 1. Principles
 
-1. **Один вопрос на уровень.** Карточка отвечает сначала «что сейчас нагружено и насколько», потом «сколько памяти занято», и только затем — детали (температура, мощность, частоты, кэш, подкачка).
-2. **Один герой.** В Standard и Extended главный показатель — нагрузка NVIDIA GPU: он первый, крупнее и единственный с графиком в Standard. Intel iGPU и память — поддерживающие строки той же анатомии, но тише.
-3. **Цвет = ресурс, а не декор.** Фиолетовый всегда NVIDIA, синий всегда Intel iGPU, зелёный всегда память. Янтарный и красный — только состояния (давление памяти). Палитр нет.
-4. **Тишина поверхности.** Одна стеклянная карточка, без вложенных панелей. Фон-подложка превью — спокойный тёмный графит, чтобы цвет несли только данные.
-5. **Каждый элемент работает.** Нет иконок-медальонов, колец и колонок без подписи. Цветная точка — ключ ресурса, полоса — доля, график — история, текст — всё остальное.
-6. **Читаемость важнее плотности.** Подписи, мета и состояния — не меньше 12 px (при масштабе 1), основной текст — 13 px; единицы при цифрах могут быть 10.5–14 px. Второстепенное скрывается в Compact, а не уменьшается до нечитаемого.
+1. **One question per level.** The card answers "what is busy right now, and how much?" first, "how much memory is in use?" second, and only then shows details (temperature, power, clocks, cache, swap).
+2. **One hero.** In Standard and Extended the leading figure is NVIDIA GPU load: it comes first, is the largest, and in Standard it is the only block with a sparkline. Intel iGPU and memory are supporting rows with the same anatomy but a quieter voice.
+3. **Colour means resource, not decoration.** Violet is always NVIDIA, blue is always Intel iGPU, green is always memory. Amber and red exist only as memory-pressure states. There are no palettes.
+4. **Quiet surface.** One glass card, no nested panels. The preview backdrop is calm graphite so that only data carries colour.
+5. **Every element has a job.** No decorative medallions, rings or unlabelled columns. A coloured dot is the resource key, a meter is a share, a sparkline is history, and everything else is text.
+6. **Readability beats density.** Labels, meta and state words are never smaller than 12 px (at scale 1); body text is 13 px; units next to figures may be 10.5–14 px. Secondary content is dropped in Compact instead of shrunk into illegibility.
 
-## 2. Цветовые токены (`FtopTheme.qml`)
+## 2. Colour tokens (`VitrineTheme.qml`)
 
-| Токен | Dark | Light | Назначение |
+| Token | Dark | Light | Purpose |
 | --- | --- | --- | --- |
-| `ink` | `#F4F5F7` | `#0F172A` | главные цифры |
-| `inkStrong` | ink 88 % | ink 86 % | значения в мета-строках |
-| `inkSecondary` | ink 68 % | ink 66 % | подписи, единицы, мета, подписи строк |
-| `inkTertiary` | ink 42 % | ink 38 % | разделители «·» |
-| `track` | white 8 % | ink 8 % | трек полос |
+| `ink` | `#F4F5F7` | `#0F172A` | main figures |
+| `inkStrong` | ink 88 % | ink 86 % | values inside meta lines |
+| `inkSecondary` | ink 68 % | ink 66 % | labels, units, meta, state words |
+| `inkTertiary` | ink 42 % | ink 38 % | `·` separators |
+| `track` | white 8 % | ink 8 % | meter tracks |
 | `gpu` | `#A78BFA` | `#7C3AED` | NVIDIA GPU |
 | `igpu` | `#60A5FA` | `#2563EB` | Intel iGPU |
-| `memory` | `#34D399` | `#059669` | память (норма) |
-| `warning` | `#FBBF24` | `#D97706` | давление памяти «Повышено» |
-| `critical` | `#F87171` | `#DC2626` | давление «Критично» |
+| `memory` | `#34D399` | `#059669` | memory (normal) |
+| `warning` | `#FBBF24` | `#D97706` | memory pressure "Elevated" |
+| `critical` | `#F87171` | `#DC2626` | memory pressure "Critical" |
 
-Поверхность: `glassTop → glassBottom` (dark: `#1D1E26` 94 % → `#131419` 96 %; light: `#FFFFFF` 90 % → `#F1F3F7` 93 %), кромка `glassBorder` 9 %, блик `glassSheen` 4 % (только верхние 38 %), тень 40 % чёрного со смещением 8 px.
+Surface: `glassTop → glassBottom` (dark `#1D1E26` 94 % → `#131419` 96 %; light `#FFFFFF` 90 % → `#F1F3F7` 93 %), edge `glassBorder` 9 %, sheen `glassSheen` 4 % (top 38 % only), shadow 40 % black offset 8 px.
 
-Производные: вторичный сегмент полосы (кэш) = цвет ресурса с прозрачностью 32 % (`fade(color, 0.32)`); заливка графика = 22 % → 0 %.
+Derived colours: the secondary meter segment (cache) is the resource colour at 32 % opacity (`fade(color, 0.32)`); sparkline fill runs 22 % → 0 %.
 
-## 3. Типографика
+## 3. Typography
 
-Шрифт — `Noto Sans` (системный в Plasma). Шкала при `s = 1`:
+Typeface: `Noto Sans` (Plasma's system font). Scale at `s = 1`:
 
-| Роль | Размер | Вес | Цвет |
+| Role | Size | Weight | Colour |
 | --- | --- | --- | --- |
-| Главная цифра (hero) | 40 px (Extended 44) | DemiBold | `ink` |
-| Единица hero | 17 px | Medium | `inkSecondary` |
-| Цифра поддерживающей строки | 26 px (Extended 30) | DemiBold | `ink` |
-| Единица строки | 14 px | Medium | `inkSecondary` |
-| Подпись ресурса, мета, состояние | 13 px | Medium / Normal | `inkSecondary` / цвет состояния |
-| Строка VRAM | 12.5 px | Normal / Medium | `inkSecondary` / `inkStrong` |
-| Compact: значение / подпись | 21 px / 12.5 px | DemiBold / Medium | `ink` / `inkSecondary` |
-| Pill: значение / подпись / единица | 13.5 / 12 / 10.5 px | DemiBold / Medium | `ink` / `inkSecondary` |
+| Hero figure | 40 px (Extended 44) | DemiBold | `ink` |
+| Hero unit | 17 px | Medium | `inkSecondary` |
+| Supporting figure | 26 px (Extended 30) | DemiBold | `ink` |
+| Supporting unit | 14 px | Medium | `inkSecondary` |
+| Resource label, meta, state | 13 px | Medium / Normal | `inkSecondary` / state colour |
+| VRAM row | 12.5 px | Normal / Medium | `inkSecondary` / `inkStrong` |
+| Compact: figure / label | 21 px / 12.5 px | DemiBold / Medium | `ink` / `inkSecondary` |
+| Pill: value / label / unit | 13.5 / 12 / 10.5 px | DemiBold / Medium | `ink` / `inkSecondary` |
 
-Правила: цифры и единицы — на одной базовой линии; единица всегда тише и меньше цифры; подписи и мета выровнены по левому и правому краю соответственно; подписи и мета — не меньше 12 px, единицы при цифрах — не меньше 10.5 px.
+Rules: figures and units share one baseline; the unit is always quieter and smaller than the figure; labels and meta align to the left and right edges respectively; labels and meta are at least 12 px, units next to figures at least 10.5 px.
 
-## 4. Ритм и форма
+UI words (`Memory`, `Cache`, `Swap`, `clock`, `Normal` …) come from `VitrineTheme.tr(ru, en)` and follow the system locale: Russian for `ru*`, English otherwise.
 
-- Сетка отступов: 4 px (2, 3, 5, 8, 10, 12, 16, 18, 22, 24 px — кратные шагу).
-- Радиусы: карточка 26 px (Compact 22), полосы — половина высоты, точка — круг.
-- Внутренние поля: Standard 24 × 22, Extended 28 × 26, Compact 16 × 14, Compact pill 12 × высота.
-- Полосы: hero 8 px, строка 6 px, VRAM 4 px; трек один на всех.
-- Зазор между блоками: Standard 18 px, Extended 24 px; между строками Compact 12 px.
-- Тень: поле 18 px (Standard), 20 px (Extended), 10 px (Compact) — входит в размер виджета.
+## 4. Rhythm and shape
 
-## 5. Компоненты
+- Spacing grid: 4 px (2, 3, 5, 8, 10, 12, 16, 18, 22, 24 px).
+- Radii: card 26 px (Compact 22), meters — half their height, dot — circle.
+- Padding: Standard 24 × 22, Extended 28 × 26, Compact 16 × 14, pill 12 × height.
+- Meters: hero 8 px, supporting row 6 px, VRAM 4 px; one track colour for all.
+- Gap between blocks: Standard 18 px, Extended 24 px; between Compact rows 12 px.
+- Shadow margin: 18 px (Standard), 20 px (Extended), 10 px (Compact) — part of the widget footprint.
 
-| Компонент | Файл | Что делает |
+## 5. Components
+
+| Component | File | Job |
 | --- | --- | --- |
-| `GlassBackground` | `GlassBackground.qml` | поверхность карточки: градиент, кромка, верхний блик, тень |
-| `MetricBlock` | `MetricBlock.qml` | ресурс: строка подписи (точка + имя, мета справа), строка цифры (число + единица + состояние, график справа), полоса, опциональная строка VRAM |
-| `Meter` | `Meter.qml` | тонкий трек + основной сегмент + вторичный (кэш) |
-| `Sparkline` | `Sparkline.qml` | график последних 60 значений (0…1): линия 2 px, заливка, точка на последнем значении |
-| `PillEntry` (в `FtopPill.qml`) | `FtopPill.qml` | точка + короткая подпись + значение + единица |
-| `CompactRow` (в `CompactLayout.qml`) | `CompactLayout.qml` | строка Compact: подпись слева, значение справа, полоса под ними |
+| `GlassBackground` | `GlassBackground.qml` | card surface: gradient, edge, top sheen, shadow |
+| `MetricBlock` | `MetricBlock.qml` | one resource: label row (dot + name, meta on the right), figure row (number + unit + state word, sparkline on the right), meter, optional VRAM row |
+| `Meter` | `Meter.qml` | thin track + main segment + secondary segment (cache) |
+| `Sparkline` | `Sparkline.qml` | last 60 samples (0…1): 2 px line, area fill, dot on the newest sample |
+| `PillEntry` (in `VitrinePill.qml`) | `VitrinePill.qml` | dot + short label + value + unit |
+| `CompactRow` (in `CompactLayout.qml`) | `CompactLayout.qml` | Compact row: label left, figure right, meter underneath |
 
-`MetricBlock` имеет два уровня: `hero` (крупные цифры, полоса 8 px, строка VRAM) и поддерживающий; в Extended поддерживающие строки тоже получают график и цифру 30 px (`hero: true`, `valuePx: 30`).
+`MetricBlock` has two typographic levels: `hero` (larger figures, 8 px meter, VRAM row) and supporting; in Extended the supporting blocks also get a sparkline and a 30 px figure (`hero: true`, `valuePx: 30`).
 
-## 6. Форматы
+## 6. Formats
 
-| Формат | Размер (с тенью) | Состав |
+| Format | Size (with shadow) | Content |
 | --- | --- | --- |
-| **Compact** | 280 × 190 | только три главных показателя: точка + имя, значение справа, полоса. Без меты, графиков и состояния (цвет полосы памяти показывает давление) |
-| **Standard** (по умолчанию) | 504 × 384 | NVIDIA: hero 40 px, мета `t °C · W · частота`, полоса, строка VRAM, график 60 с; Intel iGPU: строка 26 px, мета `частота`, полоса; Память: `used / total GB`, состояние, мета `Кэш · Подкачка`, полоса `used + кэш` |
-| **Extended** | 656 × 444 | тот же стек, цифры 44 / 30 px, графики у всех трёх блоков, в мете NVIDIA добавляется частота памяти |
-| **Pill** (панель) | по высоте панели | `● GPU 34% · ● iGPU 12% · ● RAM 25%` в стеклянной капсуле; клик открывает Standard в popup |
+| **Compact** | 280 × 190 | essentials only: dot + name, figure on the right, meter. No meta, no sparklines, no state word (the memory colour shows pressure) |
+| **Standard** (default) | 504 × 384 | NVIDIA: hero 40 px, meta `t °C · W · clock ...`, meter, VRAM row, 60 s sparkline; Intel iGPU: 26 px row, meta `clock ...`, meter; Memory: `used / total GB`, state word, meta `Cache · Swap`, used + cache meter |
+| **Extended** | 656 × 444 | the same stack at 44 / 30 px, sparklines on all three blocks, memory clock added to the NVIDIA meta |
+| **Pill** (panel) | panel height | `● GPU 34% · ● iGPU 12% · ● RAM 25%` in a glass capsule; click opens Standard in a popup |
 
-Формат выбирается по размеру карточки (без тени): Extended при `min(w/616, h/404) ≥ 0.90`, Standard при `min(w/468, h/348) ≥ 0.86`, иначе Compact. Внутри формата все размеры умножаются на масштаб `s` (0.60…1.8), поэтому карточка сохраняет пропорции при растягивании.
+The format is picked from the card size (without shadow): Extended when `min(w/616, h/404) ≥ 0.90`, Standard when `min(w/468, h/348) ≥ 0.86`, otherwise Compact. Inside a format every dimension is multiplied by `s` (0.60…1.80), so the card keeps its proportions while resized.
 
-## 7. Состояния
+## 7. States
 
-- **Загрузка.** Пока сенсоры не отдали значения, вместо цифр стоит «—», полосы пустые; блоки GPU появляются после определения имени (не дольше 1.6 с).
-- **Недоступно.** Если железо не отдаёт показатель (температура/мощность у iGPU, частота), элемент меты просто отсутствует, а не показывает 0.
-- **Давление памяти.** 0 — «Норма» (зелёный), 1 — «Повышено» (янтарный, PSI ≥ 10 %), 2 — «Критично» (красный, PSI ≥ 40 %; без PSI — по доле занятой памяти 78 % / 92 %). Цвет полосы памяти, точка и слово состояния меняются вместе.
-- **Анимации.** Полосы и графики плавно догоняют новые значения (`SmoothedAnimation`, 650 мс); отключаются настройкой «Animate readings».
+- **Loading.** Until sensors report values, figures show `—` and meters are empty; GPU blocks appear once their names are resolved (at most 1.6 s).
+- **Unavailable.** If the hardware does not expose a reading (iGPU temperature or power, a clock), the meta item is simply absent — never a zero.
+- **Memory pressure.** 0 — "Normal" (green), 1 — "Elevated" (amber, PSI ≥ 10 %), 2 — "Critical" (red, PSI ≥ 40 %; without PSI, by used share 78 % / 92 %). The memory dot, state word and meter colour change together.
+- **Motion.** Meters and sparklines ease to new readings (`SmoothedAnimation`, 650 ms); disabled by the "Animate readings" setting.
 
-## 8. Что запрещено
+## 8. Not allowed
 
-- Добавлять палитры и перекрашивать ресурсы «для красоты».
-- Использовать цвет ресурса для состояния или состояния — для украшения.
-- Возвращать иконки-медальоны, кольца и колонки без подписи.
-- Показывать несколько равнозначных героев в одном формате.
-- Уменьшать подписи и мету ниже 12 px, чтобы влезло больше данных: лишнее уходит в Extended или скрывается.
+- Adding palettes or recolouring resources "for beauty".
+- Using a resource colour for state, or a state colour for decoration.
+- Bringing back medallion icons, rings or unlabelled columns.
+- Showing more than one equal hero inside a format.
+- Shrinking labels or meta below 12 px to fit more data: extra data belongs in Extended or is hidden.

@@ -9,6 +9,7 @@ QtObject {
     property bool dark: true
     property bool motion: true
     property string fontFamily: "Noto Sans"
+    readonly property string localeName: Qt.locale().name
 
     // ------------------------------------------------------------------ ink
     readonly property color ink: dark ? "#F4F5F7" : "#0F172A"
@@ -44,7 +45,12 @@ QtObject {
         return level === 2 ? critical : level === 1 ? warning : memory
     }
 
+    // UI words follow the system language: Russian or English.
+    function tr(ru, en) {
+        return localeName.toLowerCase().indexOf("ru") === 0 ? ru : en
+    }
+
     function pressureLabel(level) {
-        return level === 2 ? "Критично" : level === 1 ? "Повышено" : "Норма"
+        return level === 2 ? tr("Критично", "Critical") : level === 1 ? tr("Повышено", "Elevated") : tr("Норма", "Normal")
     }
 }

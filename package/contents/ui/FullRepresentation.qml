@@ -18,7 +18,7 @@ Item {
     implicitWidth: 504
     implicitHeight: 384
 
-    FtopTheme {
+    VitrineTheme {
         id: fullTheme
         dark: plasmoid.configuration.appearance !== "light"
         motion: plasmoid.configuration.motion !== false
@@ -30,7 +30,7 @@ Item {
         wantIgpu: plasmoid.configuration.showIgpu !== false
     }
 
-    FtopCard {
+    VitrineCard {
         anchors.fill: parent
         theme: fullTheme
         hub: fullHub

@@ -134,6 +134,16 @@ Item {
 
     // ------------------------------------------------------------------ Intel readings
     readonly property bool igReady: wantIgpu && igIndex >= 0 && igUsage.status === readyStatus
+    // Short name for the supporting GPU row: whichever GPU did not take the NVIDIA hero slot.
+    readonly property string igLabel: {
+        var names = [gpu0Name, gpu1Name, gpu2Name, gpu3Name]
+        var n = igIndex >= 0 ? names[igIndex].toLowerCase() : ""
+        if (/amd|radeon/.test(n))
+            return "AMD GPU"
+        if (/intel|iris|\bxe\b|arc|uhd|alder/.test(n))
+            return "Intel iGPU"
+        return "iGPU"
+    }
     readonly property real igUsagePct: Math.max(0, Math.min(100, num(igUsage)))
     readonly property bool igHasClock: positive(igClock)
     readonly property real igClockMhz: num(igClock)

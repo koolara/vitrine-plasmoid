@@ -6,7 +6,7 @@ import "format.js" as Fmt
 Item {
     id: root
 
-    property FtopTheme theme
+    property VitrineTheme theme
     property real s: 1
     property real fraction: 0
     property real secondaryFraction: 0

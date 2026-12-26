@@ -6,7 +6,7 @@ import "format.js" as Fmt
 Item {
     id: pill
 
-    property FtopTheme theme
+    property VitrineTheme theme
     property var hub
     property bool showIgpu: true
 
@@ -27,7 +27,7 @@ Item {
     component PillEntry: Item {
         id: entry
 
-        property FtopTheme theme
+        property VitrineTheme theme
         property real s: 1
         property color accent: theme.gpu
         property string label: ""

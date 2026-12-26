@@ -6,7 +6,7 @@ import QtQuick.Effects
 Item {
     id: root
 
-    property FtopTheme theme
+    property VitrineTheme theme
     property real radius: 26
     property bool shadow: true
 

@@ -12,7 +12,7 @@ Item {
     readonly property bool showIgpu: plasmoid.configuration.showIgpu !== false
     readonly property real vThickness: 26
 
-    FtopTheme {
+    VitrineTheme {
         id: theme
         dark: plasmoid.configuration.appearance !== "light"
         motion: plasmoid.configuration.motion !== false
@@ -25,7 +25,7 @@ Item {
     }
 
     // Horizontal panel: the strip lies along the panel.
-    FtopPill {
+    VitrinePill {
         id: pill
         visible: !rep.vertical
         anchors.fill: parent
@@ -39,7 +39,7 @@ Item {
     }
 
     // Vertical panel: the same strip, laid out horizontally and turned on its side.
-    FtopPill {
+    VitrinePill {
         id: vPill
         visible: rep.vertical
         anchors.centerIn: parent

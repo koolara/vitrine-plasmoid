@@ -17,6 +17,7 @@ Item {
     readonly property bool discoveryTimedOut: true
     readonly property bool hasNvidia: true
     readonly property bool igReady: true
+    readonly property string igLabel: "Intel iGPU"
     readonly property bool memReady: true
 
     Timer {

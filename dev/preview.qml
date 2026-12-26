@@ -6,7 +6,7 @@
 //
 // Live readings from ksystemstats, rendered offscreen and saved to a PNG (no glass
 // effects in the offscreen backend, but real data and layout):
-//   QT_QPA_PLATFORM=offscreen qml6 dev/preview.qml -- /tmp/opencode/ftop-live.png 6000
+//   QT_QPA_PLATFORM=offscreen qml6 dev/preview.qml -- /tmp/opencode/vitrine-live.png 6000
 import QtQuick
 import QtQuick.Layouts
 import "../package/contents/ui"
@@ -16,7 +16,7 @@ Window {
     visible: true
     width: 1320
     height: 880
-    title: "ftop preview"
+    title: "Vitrine preview"
     color: "#14161D"
     flags: Qt.Window | Qt.FramelessWindowHint
 
@@ -26,11 +26,11 @@ Window {
         return i >= 0 ? a.slice(i + 1) : []
     }
     readonly property bool mockMode: extraArgs.indexOf("mock") >= 0
-    readonly property string shotPath: extraArgs.length > 0 && extraArgs[0] !== "mock" ? extraArgs[0] : "/tmp/opencode/ftop-preview.png"
+    readonly property string shotPath: extraArgs.length > 0 && extraArgs[0] !== "mock" ? extraArgs[0] : "/tmp/opencode/vitrine-preview.png"
     readonly property int settleMs: (extraArgs.length > 1 && extraArgs[1] !== "mock") ? parseInt(extraArgs[1]) : 6000
 
-    FtopTheme { id: darkTheme; dark: true }
-    FtopTheme { id: lightTheme; dark: false }
+    VitrineTheme { id: darkTheme; dark: true }
+    VitrineTheme { id: lightTheme; dark: false }
 
     SensorHub { id: realHub; refreshMs: 1000 }
     MockHub { id: mockHub }
@@ -63,7 +63,7 @@ Window {
         }
 
         // ---------------------------------------------------------------- Extended (656 x 442)
-        FtopCard {
+        VitrineCard {
             x: 48; y: 38
             width: 656; height: 444
             theme: darkTheme
@@ -71,7 +71,7 @@ Window {
         }
 
         // ---------------------------------------------------------------- Standard, dark (504 x 348)
-        FtopCard {
+        VitrineCard {
             x: 736; y: 38
             width: 504; height: 384
             theme: darkTheme
@@ -79,7 +79,7 @@ Window {
         }
 
         // ---------------------------------------------------------------- Standard, light (504 x 348)
-        FtopCard {
+        VitrineCard {
             x: 736; y: 454
             width: 504; height: 384
             theme: lightTheme
@@ -87,13 +87,13 @@ Window {
         }
 
         // ---------------------------------------------------------------- Compact, dark & light (280 x 190)
-        FtopCard {
+        VitrineCard {
             x: 48; y: 522
             width: 280; height: 190
             theme: darkTheme
             hub: win.hub
         }
-        FtopCard {
+        VitrineCard {
             x: 348; y: 522
             width: 280; height: 190
             theme: lightTheme
@@ -109,7 +109,7 @@ Window {
             border.width: 1
             border.color: "#D6D9E0"
 
-            FtopPill {
+            VitrinePill {
                 x: 20
                 anchors.verticalCenter: parent.verticalCenter
                 height: 28
@@ -126,7 +126,7 @@ Window {
             border.width: 1
             border.color: "#343846"
 
-            FtopPill {
+            VitrinePill {
                 x: 20
                 anchors.verticalCenter: parent.verticalCenter
                 height: 28

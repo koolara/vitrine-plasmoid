@@ -7,7 +7,7 @@ import QtQuick
 Item {
     id: block
 
-    property FtopTheme theme
+    property VitrineTheme theme
     property real s: 1
     property color accent: theme ? theme.gpu : "#A78BFA"
     property string label: ""

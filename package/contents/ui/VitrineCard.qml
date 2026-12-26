@@ -9,7 +9,7 @@ import "format.js" as Fmt
 Item {
     id: root
 
-    property FtopTheme theme
+    property VitrineTheme theme
     property var hub
     property bool showIgpu: true
 

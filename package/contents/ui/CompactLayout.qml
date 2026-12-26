@@ -6,7 +6,7 @@ import "format.js" as Fmt
 Item {
     id: layout
 
-    property FtopTheme theme
+    property VitrineTheme theme
     property var hub
     property real s: 1
     property bool showIgpu: true
@@ -20,7 +20,7 @@ Item {
     component CompactRow: Item {
         id: row
 
-        property FtopTheme theme
+        property VitrineTheme theme
         property real s: 1
         property color accent: theme.igpu
         property string label: ""
@@ -135,7 +135,7 @@ Item {
             theme: layout.theme
             s: layout.s
             accent: layout.theme.igpu
-            label: "Intel iGPU"
+            label: layout.hub.igLabel || "Intel iGPU"
             valueText: layout.hub.igReady ? Fmt.percent(layout.hub.igUsagePct) : "—"
             unitText: layout.hub.igReady ? "%" : ""
             fraction: layout.hub.igReady ? layout.hub.igUsagePct / 100 : 0
@@ -146,7 +146,7 @@ Item {
             theme: layout.theme
             s: layout.s
             accent: layout.pressureColor
-            label: "Память"
+            label: layout.theme.tr("Память", "Memory")
             valueText: layout.hub.memReady ? Fmt.gigabytes(layout.hub.memUsed) : "—"
             unitText: layout.hub.memReady ? "/ " + Fmt.gigabytesTotal(layout.hub.memTotal) + " GB" : ""
             fraction: layout.hub.memUsedFraction

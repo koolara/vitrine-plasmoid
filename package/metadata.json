@@ -2,17 +2,19 @@
     "KPlugin": {
         "Authors": [
             {
-                "Email": "ivan@localhost",
-                "Name": "Ivan"
+                "Email": "koolara@users.noreply.github.com",
+                "Name": "koolara"
             }
         ],
         "Category": "System Information",
-        "Description": "A quiet glass monitor for NVIDIA / Intel GPUs and memory, designed after ftop",
+        "Description": "A quiet glass monitor for GPU and memory: NVIDIA / Intel GPU load, VRAM, temperature, power and RAM",
         "Icon": "utilities-system-monitor",
-        "Id": "com.ivan.ftop",
+        "Id": "io.github.koolara.vitrine",
         "License": "MIT",
-        "Name": "ftop",
-        "Version": "1.0.0"
+        "Name": "Vitrine",
+        "Version": "1.0.0",
+        "Website": "https://github.com/koolara/vitrine-plasmoid",
+        "BugReportUrl": "https://github.com/koolara/vitrine-plasmoid/issues"
     },
     "KPackageStructure": "Plasma/Applet",
     "X-Plasma-API-Minimum-Version": "6.0"
