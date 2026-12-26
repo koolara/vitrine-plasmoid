@@ -37,7 +37,7 @@ Item {
         hub: layout.hub
         s: layout.s
         detail: true
-        pressureWord: layout.rightW >= 248 * layout.s
+        pressureWord: layout.rightW >= 232 * layout.s
         swapWidth: 88 * layout.s
     }
 

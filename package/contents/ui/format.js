@@ -28,11 +28,11 @@ function gigabytesTotal(bytes) {
     if (!bytes || isNaN(bytes))
         return "0";
     var g = bytes / 1073741824;
-    if (g >= 10)
+    // Whole numbers stay whole ("8 GB"), big totals are rounded ("63 GB"),
+    // and small fractional ones keep a decimal.
+    if (Math.abs(g - Math.round(g)) < 0.05 || g >= 10)
         return String(Math.round(g));
-    if (g >= 1)
-        return g.toFixed(1);
-    return g.toFixed(2);
+    return g.toFixed(1);
 }
 
 // GHz from MHz: "1.56", "0.30".

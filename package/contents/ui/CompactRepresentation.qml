@@ -8,6 +8,9 @@ Item {
     id: rep
 
     readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
+    readonly property bool showIgpu: plasmoid.configuration.showIgpu !== false
+    // Thickness of the strip when it runs down a vertical panel.
+    readonly property real vThickness: 26
 
     FtopTheme {
         id: theme
@@ -19,9 +22,10 @@ Item {
     SensorHub {
         id: hub
         refreshMs: plasmoid.configuration.refreshMs || 1000
-        wantIgpu: plasmoid.configuration.showIgpu !== false
+        wantIgpu: rep.showIgpu
     }
 
+    // Horizontal panel: the strip lies along the panel.
     FtopPill {
         id: pill
         visible: !rep.vertical
@@ -32,32 +36,31 @@ Item {
         anchors.rightMargin: 2
         theme: theme
         hub: hub
-        showIgpu: plasmoid.configuration.showIgpu !== false
+        showIgpu: rep.showIgpu
     }
 
-    // Vertical panels get the same strip turned on its side.
+    // Vertical panel: the same strip, laid out horizontally and turned on its side.
     FtopPill {
         id: vPill
         visible: rep.vertical
-        anchors.fill: parent
-        anchors.topMargin: 2
-        anchors.bottomMargin: 2
-        anchors.leftMargin: 2
-        anchors.rightMargin: 2
+        anchors.centerIn: parent
+        width: Math.max(preferredWidth, rep.height - 4)
+        height: rep.vThickness
         rotation: -90
         transformOrigin: Item.Center
         theme: theme
         hub: hub
-        showIgpu: plasmoid.configuration.showIgpu !== false
+        showIgpu: rep.showIgpu
     }
 
     Layout.fillHeight: !rep.vertical
     Layout.fillWidth: rep.vertical
-    Layout.preferredWidth: rep.vertical ? 30 : pill.preferredWidth + 4
-    Layout.preferredHeight: rep.vertical ? pill.preferredWidth + 4 : 30
+    Layout.preferredWidth: rep.vertical ? rep.vThickness + 4 : pill.preferredWidth + 4
+    Layout.preferredHeight: rep.vertical ? vPill.preferredWidth + 4 : 30
     Layout.minimumWidth: Layout.preferredWidth
     Layout.maximumWidth: Layout.preferredWidth
     Layout.minimumHeight: rep.vertical ? 48 : 24
+    Layout.maximumHeight: Layout.preferredHeight
     implicitWidth: Layout.preferredWidth
     implicitHeight: 30
 
