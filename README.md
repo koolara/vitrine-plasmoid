@@ -1,88 +1,92 @@
 # ftop для KDE Plasma 6
 
-Тихий «стеклянный» виджет рабочего стола: нагрузка дискретной **NVIDIA** и встроенной **Intel iGPU**, видеопамять, температура, потребление, частоты и оперативная память. Визуально повторяет [ftop](https://github.com/Nongfsq/ftop) (MIT, © 2026 Nongfsq) — тёмное стекло, бейджи-кольца, капсульные колонки, полоса памяти.
+Нативный виджет Plasma 6: нагрузка **NVIDIA GPU** и **Intel iGPU**, видеопамять, температура, потребление, частоты и оперативная память. Один спокойный «стеклянный» монитор в духе ftop, собранный по собственной дизайн-системе — см. [`DESIGN.md`](DESIGN.md).
 
-![Превью всех размеров](screenshots/preview.png)
+![Превью форматов](screenshots/preview.png)
 
-На реальном рабочем столе (CachyOS, KDE Plasma 6.8, Wayland):
+На реальном рабочем столе (CachyOS, Plasma 6.8, Wayland):
 
 ![Виджет на рабочем столе](screenshots/desktop.png)
 
-В панели виджет сворачивается в стеклянную «пилюлю» (`GPU% · iGPU% · RAM%`), по клику открывается полная карточка:
+В панели виджет превращается в стеклянную капсулу `● GPU 34% · ● iGPU 12% · ● RAM 25%`, по клику открывается полная карточка:
 
 ![Виджет в панели](screenshots/panel.png)
 
-## Что показывает
+## Форматы
 
-| Блок | Данные |
-| --- | --- |
-| **NVIDIA** (сиреневая колонка) | загрузка GPU (кольцо + колонка + число), текущая частота (белая риска в колонке и подпись внизу), VRAM `использовано / всего`, температура, потребление, частота памяти |
-| **Intel iGPU** (синяя колонка) | загрузка, текущая частота |
-| **Память** (зелёный бейдж) | `использовано / всего GB`, уровень давления («Норма» / «Повышено» / «Критично», по PSI памяти), полоса `использовано + кэш` (кэш — полупрозрачный сегмент), отдельная капсула подкачки, легенда «Кэш … GB / Подкачка … GB» |
+Три осмысленных размера одного компонента плюс капсула для панели — все на одних токенах и с одной анатомией блока (точка-ключ + подпись, крупная цифра, полоса, тихая мета-строка):
 
-Карточка сама выбирает раскладку под размер (как ftop):
+| Формат | Размер (с тенью) | Что внутри |
+| --- | --- | --- |
+| **Compact** | 280 × 190 | только главное: NVIDIA GPU, Intel iGPU, память — подпись, значение и полоса |
+| **Standard** (по умолчанию) | 504 × 384 | NVIDIA — герой: 40 px, `49 °C · 20 W · частота 0.61 GHz`, полоса, строка `VRAM 0.1 / 8 GB`, график за 60 с. Intel iGPU и память — поддерживающие строки 26 px с метой (`частота`, `Кэш · Подкачка`) и состоянием памяти (`Норма` / `Повышено` / `Критично`) |
+| **Extended** | 656 × 444 | тот же стек крупнее (44 / 30 px), графики у всех трёх блоков, в мете NVIDIA добавляется частота памяти |
+| **Pill** | по высоте панели | `● GPU 34% · ● iGPU 12% · ● RAM 25%`; клик открывает Standard в popup |
 
-- **Full** (по умолчанию 496×240) — колонки GPU, память, легенда, 4 ячейки статистики;
-- **Medium** — компактнее: колонки, память, 2×2 ячейки без легенды;
-- **Small** — только фигуры: NVIDIA, iGPU, память и полоса памяти.
+Формат выбирается автоматически по размеру карточки; внутри формата всё масштабируется коэффициентом `s`. Растягивать виджет можно ручками в режиме редактирования рабочего стола.
+
+## Цвет и иерархия
+
+- **Цвет = ресурс:** NVIDIA — фиолетовый, Intel iGPU — синий, память — зелёный; янтарный и красный — только состояния давления памяти. Палитр нет, цвета не меняются от размера к размеру.
+- **Один герой:** в Standard/Extended первый и самый крупный показатель — нагрузка NVIDIA; iGPU и память визуально тише, детали — ещё тише (мета-строки 13 px).
+- **Без декора:** нет иконок-медальонов, колец и колонок без подписи. Цветная точка — ключ ресурса, полоса — доля, график — история за минуту, числа подписаны словами (`частота`, `память`, `VRAM`, `Кэш`, `Подкачка`).
+- Тёмное и светлое стекло, минимальный кегль 12 px, спокойный фон без «кислотных» градиентов.
 
 ## Как это устроено
 
-- **Нативный плазмоид Plasma 6** (Qt 6 / QML), без Electron, без фоновых демонов и без root.
-- **Данные** берутся из `ksystemstats` через штатный QML-модуль `org.kde.ksysguard.sensors` (`Sensors.Sensor`) — тот же источник, что у KDE System Monitor. Служба `plasma-ksystemstats.service` активируется по D-Bus сама при первом обращении.
-- **Определение GPU** — по имени (`gpu/gpuN/name`): NVIDIA ищется по `nvidia|geforce|rtx|gtx|quadro|tesla`, iGPU — по `intel|iris|xe|arc|uhd|alder|radeon|amd`, поэтому порядок `gpu0/gpu1` не важен (если имена ещё не пришли — фолбэк `gpu0` = дискретная, `gpu1` = встроенная).
-- **Используемые сенсоры**: `gpu/gpuN/usage`, `usedVram`, `totalVram`, `temperature`, `coreFrequency`, `memoryFrequency`, `power`; `memory/physical/used`, `total`, `cache`; `memory/swap/used`, `total`; `pressure/memory/some10Sec`.
-- Недоступное железом показывается прочерком, а не нулём. Занятая память = `used` из ksystemstats, кэш — `memory/physical/cache` (рисуется после used и не вылезает за трек).
-- **Анимации**: колонки, дуги колец и полосы плавно «догоняют» новые значения (`SmoothedAnimation`), как в ftop.
+- **Нативный плазмоид Plasma 6** (Qt 6 / QML), без Electron, фоновых демонов и root.
+- **Данные** — из `ksystemstats` через штатный QML-модуль `org.kde.ksysguard.sensors` (`Sensors.Sensor`), тот же источник, что у KDE System Monitor. Служба `plasma-ksystemstats.service` активируется по D-Bus сама при первом обращении.
+- **Определение GPU** — по имени (`gpu/gpuN/name`): NVIDIA ищется по `nvidia|geforce|rtx|gtx|quadro|tesla`, iGPU — по `intel|iris|xe|arc|uhd|alder|radeon|amd`; порядок `gpu0`/`gpu1` не важен, фолбэк — `gpu0` дискретная, `gpu1` встроенная.
+- **Сенсоры:** `gpu/gpuN/usage`, `usedVram`, `totalVram`, `temperature`, `coreFrequency`, `memoryFrequency`, `power`; `memory/physical/used`, `total`, `cache`; `memory/swap/used`, `total`; `pressure/memory/some10Sec`.
+- **История для графиков** — 60 сэмплов (по одному в секунду) в `SensorHub`, кольцевые буферы на каждый ресурс.
+- **Недоступное** показывается отсутствием пункта меты или прочерком, а не нулём; занятая память = `used`, кэш рисуется полупрозрачным сегментом после неё и не вылезает за трек.
 
 ## Установка
 
-Требуется KDE Plasma 6 (проверено на 6.8.4, Wayland, Qt 6.12) и `libksysguard` (уже в составе Plasma).
+Нужны KDE Plasma 6 (проверено на 6.8.4, Wayland, Qt 6.12) и `libksysguard` (уже в составе Plasma).
 
 ```bash
 make install        # kpackagetool6 --type Plasma/Applet --install package
 ```
 
-Затем на рабочем столе: **ПКМ → Войти в режим редактирования → Добавить виджеты → ftop**, либо перетащить из списка. Размер меняется ручками в режиме редактирования. В панель добавляется так же — там он превращается в пилюлю.
+Затем на рабочем столе: **ПКМ → Войти в режим редактирования → Добавить виджеты → ftop** (или перетащить из списка). В панель добавляется так же — там виджет становится капсулой.
 
-Обновление после правок: `make upgrade`, после чего перезапустить plasmashell (`systemctl --user restart plasma-plasmashell.service`), чтобы он перечитал QML. Удаление: `make uninstall`.
+Обновление после правок: `make upgrade`, затем перезапустить plasmashell (`systemctl --user restart plasma-plasmashell.service`), чтобы он перечитал QML. Удаление: `make uninstall`.
 
 ## Настройки виджета
 
 ПКМ по виджету → **Настройка виджета…**:
 
-- **Palette** — `Sea` (синий/сиреневый/зелёный), `Graphite` (графит/бежевый), `Warm` (коралл/жёлтый/розовый);
 - **Glass** — тёмное или светлое стекло;
 - **Refresh** — 1 / 2 / 5 секунд;
-- **Show the Intel iGPU column** — скрыть встроенную графику;
-- **Show VRAM, temperature, power and clock** — скрыть блок статистики;
-- **Animate readings** — выключить анимации.
+- **Show the Intel iGPU row** — скрыть строку встроенной графики;
+- **Animate readings** — выключить плавные анимации полос и графиков.
 
 ## Структура
 
 ```
 ftop-plasmoid/
-├── package/                        # сам плазмоид (ставится в ~/.local/share/plasma/plasmoids/com.ivan.ftop)
+├── DESIGN.md                       # дизайн-система: токены, типографика, компоненты, форматы, состояния
+├── package/                        # плазмоид (ставится в ~/.local/share/plasma/plasmoids/com.ivan.ftop)
 │   ├── metadata.json
 │   └── contents/
 │       ├── config/{main.xml,config.qml}
 │       └── ui/
 │           ├── main.qml            # PlasmoidItem: compact + full представления
 │           ├── FullRepresentation.qml, CompactRepresentation.qml
-│           ├── FtopCard.qml        # стеклянная карточка, выбор тира Full/Medium/Small
-│           ├── FullLayout.qml, MediumLayout.qml, SmallLayout.qml
-│           ├── ColumnBlock.qml     # колонки NVIDIA + iGPU с бейджами и часами
-│           ├── MemoryModule.qml, MemoryBar.qml
-│           ├── StatGrid.qml        # VRAM, температура, мощность, частота памяти
-│           ├── FtopPill.qml        # пилюля для панели
-│           ├── Figure.qml, Badge.qml, CapsuleColumn.qml, GlassBackground.qml, Glyph.qml
-│           ├── FtopTheme.qml       # токены дизайна из ftop Theme.swift
-│           ├── SensorHub.qml       # все Sensors.Sensor + производные величины
-│           ├── format.js           # форматирование чисел как в ftop
+│           ├── FtopCard.qml        # стеклянная карточка и выбор формата Compact/Standard/Extended
+│           ├── StackedLayout.qml   # Standard и Extended: стек блоков NVIDIA → iGPU → память
+│           ├── CompactLayout.qml   # Compact: три строки «подпись — значение — полоса»
+│           ├── MetricBlock.qml     # блок ресурса: подпись+мета, цифра+состояние+график, полоса, строка VRAM
+│           ├── Meter.qml, Sparkline.qml, GlassBackground.qml
+│           ├── FtopPill.qml        # капсула для панели
+│           ├── FtopTheme.qml       # цветовые токены
+│           ├── SensorHub.qml       # Sensors.Sensor, производные величины, история 60 сэмплов
+│           ├── format.js           # форматирование чисел
 │           └── configGeneral.qml
 ├── dev/
-│   ├── preview.qml                 # стенд: все тиры, палитры и пилюли
-│   ├── MockHub.qml                 # правдоподобные данные для скриншотов
+│   ├── preview.qml                 # стенд: Extended, Standard (тёмный/светлый), Compact, капсулы
+│   ├── MockHub.qml                 # правдоподобные данные и история для скриншотов
 │   └── shoot.sh                    # окно превью → скриншот через spectacle
 ├── screenshots/
 ├── Makefile
@@ -92,7 +96,7 @@ ftop-plasmoid/
 ## Разработка и превью без Plasma
 
 ```bash
-# Дизайн-лист с «живыми» тестовыми данными и настоящим стеклом (окно + spectacle):
+# Дизайн-лист с тестовыми данными и настоящим стеклом (окно + spectacle):
 ./dev/shoot.sh screenshots/preview.png 4.8
 
 # Живые данные из ksystemstats, офскрин-рендер в PNG (без эффектов стекла, но с реальными цифрами):
@@ -101,4 +105,4 @@ QT_QPA_PLATFORM=offscreen qml6 dev/preview.qml -- /tmp/ftop-live.png 6000
 
 ## Благодарности
 
-Дизайн, палитры, типографика и правила форматирования вдохновлены [ftop](https://github.com/Nongfsq/ftop) (© 2026 Nongfsq, MIT). Код плазмоида написан с нуля на QML и распространяется по лицензии MIT (см. `LICENSE`).
+Идея и первоначальное визуальное вдохновение — [ftop](https://github.com/Nongfsq/ftop) (© 2026 Nongfsq, MIT). Текущий интерфейс собран по дизайн-системе из `DESIGN.md`; код написан с нуля на QML и распространяется по MIT (см. `LICENSE`).
